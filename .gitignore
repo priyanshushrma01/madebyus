@@ -1,0 +1,19 @@
+# Dependencies and builds
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets: never commit real env files
+.env*
+!.env.example
+
+# Local database (PGlite) and OS files
+.data/
+.DS_Store
+
+# Local tool settings
+.claude/settings.local.json
+.vercel
