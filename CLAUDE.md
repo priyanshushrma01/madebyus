@@ -66,7 +66,7 @@ These override anything below or in `research/` that conflicts.
   - admin CRM at `/admin`
   - Pixel and Conversions API with CRM-triggered events and an event log
 - **Brand:** "Made by Us" (renamed from the temporary "Nook" on 12 Dec 2026). Domain: https://madebyuswithlove.com. Business phone and WhatsApp: +91 98187 13771 (`BUSINESS_PHONE` in `web/src/config/site.ts`). No public email yet.
-- **Repo:** https://github.com/priyanshushrma01/madebyus. Hosting plan: Vercel + Neon.
+- **Repo:** https://github.com/priyanshushrma01/madebyus. It is **public by the founders' choice (12 Dec 2026)**, including research and strategy notes. Never commit secrets, lead data or `.env` files. Hosting plan: Vercel + Neon.
 - **Imagery:** 18 Google Flow concept images in `web/public/images` (WebP). Watermark-free versions are in `creative/flow-clean/`, generated from the 1K PNG originals in `creative/flow-originals/`.
 - **CRO iteration (11 Dec 2026, founders' brief):**
   - **Hero:** the before/after slider now sits in the hero (Good Theory pattern).
