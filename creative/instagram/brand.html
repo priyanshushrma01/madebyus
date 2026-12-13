@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Made by Us · Instagram kit</title>
+<!--
+  Instagram kit renderer. One page, driven by the query string:
+    ?logo=a|b|c      1080×1080 profile picture options (Instagram crops to a circle)
+    ?post=1..9       1080×1350 (4:5) grid posts
+  Render: Chrome --headless=new --screenshot (see render.sh). Images come from the website.
+-->
+<style>
+@font-face { font-family: "Serif"; src: url(../ads/_engine/fonts/InstrumentSerif-Regular.woff2); }
+@font-face { font-family: "Serif"; font-style: italic; src: url(../ads/_engine/fonts/InstrumentSerif-Italic.woff2); }
+@font-face { font-family: "Sans"; src: url(../ads/_engine/fonts/InstrumentSans-Variable.woff2); font-weight: 400 700; }
+:root {
+  --linen: #f7f1e6; --paper: #fffcf6; --ink: #17271f; --forest: #1f3a2e; --forest-deep: #152a20;
+  --clay: #ad5230; --sage: #dfe6d3; --amber: #e7ad57; --sand: #f4e4c8; --line: #e3dccd;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; overflow: hidden; background: var(--linen); }
+body { font-family: "Sans", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+.frame { position: relative; width: 1080px; overflow: hidden; }
+.serif { font-family: "Serif", serif; font-weight: 400; }
+.it { font-style: italic; }
+
+/* ── Logo mark: an arch (a balcony doorway) holding the monogram ── */
+.arch { position: absolute; border-radius: 999px 999px 0 0; }
+.leaf { position: absolute; width: 70px; height: 70px; background: var(--amber); border-radius: 0 70px 0 70px; }
+
+/* ── Posts ── */
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shade { position: absolute; inset: 0; }
+.tag { position: absolute; font: 600 24px "Sans"; letter-spacing: .08em; text-transform: uppercase;
+  padding: 12px 20px; border-radius: 999px; background: rgba(255,252,246,.92); color: var(--forest); }
+.concept { position: absolute; right: 36px; bottom: 32px; font: 500 22px "Sans"; color: rgba(255,252,246,.85); letter-spacing: .02em; }
+.concept.dark { color: rgba(23,39,31,.6); }
+.handle { position: absolute; left: 56px; bottom: 34px; font: 600 24px "Sans"; letter-spacing: .06em; color: rgba(255,252,246,.9); }
+.handle.dark { color: var(--forest); }
+.mini { display: inline-flex; align-items: center; gap: 14px; }
+.mini i { display: block; width: 26px; height: 32px; border-radius: 13px 13px 0 0; background: var(--amber); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const IMG = (n) => `../../web/public/images/${n}.webp`;
+const root = document.getElementById("root");
+const H = (h) => (root.innerHTML = h);
+
+/* ───────────── Logos (1080×1080, keep content inside the centre circle) ───────────── */
+const logos = {
+  // A: forest field, ivory arch, "Mu" monogram in serif italic, amber leaf
+  a: `<div class="frame" style="height:1080px;background:var(--forest)">
+        <div class="arch" style="left:290px;top:210px;width:500px;height:640px;background:var(--linen)"></div>
+        <div class="serif it" style="position:absolute;left:0;right:0;top:420px;text-align:center;font-size:300px;line-height:1;color:var(--forest);letter-spacing:-6px">Mu</div>
+        <div class="leaf" style="left:640px;top:300px"></div>
+      </div>`,
+  // B: stacked wordmark, ivory on forest
+  b: `<div class="frame" style="height:1080px;background:var(--forest);display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div class="serif" style="font-size:250px;line-height:.86;color:var(--linen);text-align:center;letter-spacing:-4px">Made<br><span class="it">by Us</span></div>
+        <div style="width:90px;height:8px;border-radius:4px;background:var(--amber);margin-top:56px"></div>
+      </div>`,
+  // C: ivory field, terracotta arch outline, forest monogram
+  c: `<div class="frame" style="height:1080px;background:var(--linen)">
+        <div class="arch" style="left:300px;top:220px;width:480px;height:630px;border:26px solid var(--clay);border-bottom:none"></div>
+        <div class="serif it" style="position:absolute;left:0;right:0;top:430px;text-align:center;font-size:290px;line-height:1;color:var(--forest);letter-spacing:-6px">Mu</div>
+        <div style="position:absolute;left:300px;width:480px;top:850px;height:26px;background:var(--clay);border-radius:13px"></div>
+      </div>`,
+};
+
+/* ───────────── Posts (1080×1350). Grid reads newest first, so post 9 first, 1 last. ───────────── */
+const HANDLE = q.get("handle") || "@madebyus.balcony";
+const mini = (dark) => `<div class="handle ${dark ? "dark" : ""}"><span class="mini"><i></i>${HANDLE}</span></div>`;
+const concept = (dark) => `<div class="concept ${dark ? "dark" : ""}">Design concept</div>`;
+
+const photoPost = (img, kicker, line1, line2, pos = "center") => `
+  <div class="frame" style="height:1350px">
+    <img class="photo" src="${IMG(img)}" style="object-position:${pos}">
+    <div class="shade" style="background:linear-gradient(180deg,rgba(21,42,32,.72) 0%,rgba(21,42,32,.15) 38%,rgba(21,42,32,0) 60%,rgba(21,42,32,.45) 100%)"></div>
+    <div style="position:absolute;left:64px;right:64px;top:84px;color:var(--paper)">
+      <div style="font:600 26px Sans;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)">${kicker}</div>
+      <div class="serif" style="font-size:104px;line-height:.98;margin-top:22px;letter-spacing:-1px">${line1}<br><span class="it">${line2}</span></div>
+    </div>
+    ${mini()}${concept()}
+  </div>`;
+
+const beforeAfter = (b, a, title, it) => `
+  <div class="frame" style="height:1350px;background:var(--linen)">
+    <div style="position:absolute;left:64px;right:64px;top:70px">
+      <div class="serif" style="font-size:92px;line-height:1;color:var(--forest);letter-spacing:-1px">${title} <span class="it" style="color:var(--clay)">${it}</span></div>
+    </div>
+    <div style="position:absolute;left:40px;top:240px;width:492px;height:960px;border-radius:28px;overflow:hidden">
+      <img class="photo" src="${IMG(b)}"><div class="tag" style="left:24px;top:24px">Before</div></div>
+    <div style="position:absolute;right:40px;top:240px;width:492px;height:960px;border-radius:28px;overflow:hidden">
+      <img class="photo" src="${IMG(a)}"><div class="tag" style="left:24px;top:24px;background:var(--forest);color:var(--paper)">After</div></div>
+    ${mini(true)}${concept(true)}
+  </div>`;
+
+const posts = {
+  // 1: brand intro (the first post, bottom-right of the grid)
+  1: `<div class="frame" style="height:1350px;background:var(--forest)">
+        <div class="arch" style="left:330px;top:150px;width:420px;height:540px;background:var(--linen);overflow:hidden">
+          <img class="photo" src="${IMG("after-evening-golden")}" style="object-position:60% center"></div>
+        <div style="position:absolute;left:0;right:0;top:760px;text-align:center;color:var(--paper)">
+          <div class="serif" style="font-size:112px;line-height:.98;letter-spacing:-1px">Your balcony,<br><span class="it" style="color:var(--amber)">your favourite room.</span></div>
+          <div style="font:500 32px Sans;margin-top:44px;opacity:.85;letter-spacing:.02em">Personalised balcony makeovers · Gurugram</div>
+        </div>
+        ${mini()}${concept()}
+      </div>`,
+  2: beforeAfter("before-evening", "after-evening-golden", "Same balcony.", "New evenings."),
+  3: photoPost("moment-chai", "Mornings", "Subah ki chai,", "sorted.", "center"),
+  // 4: how it works (no timing promises)
+  4: `<div class="frame" style="height:1350px;background:var(--linen)">
+        <div style="position:absolute;left:72px;right:72px;top:90px">
+          <div style="font:600 26px Sans;letter-spacing:.14em;text-transform:uppercase;color:var(--clay)">How it works</div>
+          <div class="serif" style="font-size:100px;line-height:1;color:var(--forest);margin-top:20px;letter-spacing:-1px">From idea to <span class="it">installed</span>,<br>we handle it.</div>
+        </div>
+        ${[["1", "Free home visit", "We see your balcony, light, railings and how you want to use it."],
+           ["2", "Your personalised design", "A design made for your space, style and budget."],
+           ["3", "We install it", "Seating, plants, lighting and flooring, set up by our team."]]
+          .map(([n, t, d], i) => `
+          <div style="position:absolute;left:72px;right:72px;top:${470 + i * 250}px;display:flex;gap:40px;align-items:flex-start">
+            <div class="serif it" style="flex:none;width:110px;height:110px;border-radius:55px;background:var(--forest);color:var(--amber);font-size:72px;line-height:110px;text-align:center">${n}</div>
+            <div><div style="font:600 44px Sans;color:var(--ink)">${t}</div>
+              <div style="font:400 32px/1.4 Sans;color:#56645a;margin-top:10px">${d}</div></div>
+          </div>`).join("")}
+        ${mini(true)}
+      </div>`,
+  5: photoPost("style-evening-lounge", "Evening lounge", "Lights low,", "feet up.", "center"),
+  6: beforeAfter("before-green", "after-green", "Bare to", "green retreat."),
+  7: photoPost("style-work-nook", "Work nook", "WFH, with", "fresh air.", "center"),
+  // 8: three levels, no prices (pricing not final)
+  8: `<div class="frame" style="height:1350px;background:var(--forest)">
+        <div style="position:absolute;left:72px;right:72px;top:90px;color:var(--paper)">
+          <div style="font:600 26px Sans;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)">Three ways to start</div>
+          <div class="serif" style="font-size:100px;line-height:1;margin-top:20px;letter-spacing:-1px">A makeover for<br><span class="it">every balcony.</span></div>
+        </div>
+        ${[["Refresh", "Plants, lighting and a few key pieces to bring it back to life."],
+           ["Makeover", "A complete look: seating, flooring, greenery and lighting."],
+           ["Signature", "Our most personalised design, every detail considered."]]
+          .map(([t, d], i) => `
+          <div style="position:absolute;left:72px;right:72px;top:${480 + i * 250}px;padding:40px 44px;border-radius:28px;background:${i === 1 ? "var(--linen)" : "rgba(255,252,246,.08)"};border:2px solid ${i === 1 ? "var(--linen)" : "rgba(255,252,246,.18)"}">
+            <div class="serif" style="font-size:64px;line-height:1;color:${i === 1 ? "var(--forest)" : "var(--paper)"}">${t}</div>
+            <div style="font:400 30px/1.4 Sans;margin-top:12px;color:${i === 1 ? "#56645a" : "rgba(255,252,246,.78)"}">${d}</div>
+          </div>`).join("")}
+        ${mini()}
+      </div>`,
+  9: photoPost("style-dinner-for-two", "Date night", "Dinner for two,", "at home.", "center"),
+};
+
+const logo = q.get("logo"), post = q.get("post");
+H(logo ? logos[logo] : posts[post]);
+document.title = "ready";
+</script>
+</body>
+</html>
