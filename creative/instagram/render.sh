@@ -13,5 +13,5 @@ shot() { # $1 query, $2 out, $3 height
     "file://$PWD/brand.html?$1&handle=${HANDLE/@/%40}" >/dev/null 2>&1
 }
 for v in a b c; do shot "logo=$v" "logo-$v.png" 1080; done
-for n in 1 2 3 4 5 6 7 8 9; do shot "post=$n" "post-$n.png" 1350; done
+for n in 1 2 3 4 5 6 7 8 9; do shot "post=$n" "post-$n.png" 1440; done
 ls -1 out

@@ -22,7 +22,7 @@ Interim brand kit for the Made by Us Instagram profile, built in the site's syst
 
 ## First 9 posts
 
-Post in this order (1 first). Instagram shows the newest top-left, so the grid reads 9 → 1. All 4:5 (1080×1350).
+Post in this order (1 first). Instagram shows the newest top-left, so the grid reads 9 → 1. All 3:4 (1080×1440), Instagram's native grid ratio, so the profile grid shows them uncropped. (The first three were posted at 4:5 on 13 Dec.)
 
 | # | File | Caption |
 |---|------|---------|
