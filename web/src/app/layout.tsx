@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: { title, description, type: "website", locale: "en_IN", siteName: site.brand.name, images: [{ url: "/og.jpg", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image", title, description, images: ["/og.jpg"] },
+  /* Meta Business domain verification for madebyuswithlove.com (portfolio "Made by Us") */
+  other: { "facebook-domain-verification": "hddlr9n9z864hm346e3b17u58yirkm" },
 };
 
 export const viewport: Viewport = {

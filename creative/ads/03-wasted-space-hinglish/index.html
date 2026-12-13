@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../_engine/base.css">
+<style>
+  .shot { position: absolute; inset: -40px; }
+  .shot img.cover { inset: 0; }
+  .dim { position: absolute; inset: 0; z-index: 30; background: #000; opacity: 0; pointer-events: none; }
+  /* Instagram-native caption boxes */
+  .cap { position: absolute; left: 0; right: 0; z-index: 40; text-align: center; transform-origin: 50% 50%; }
+  .cap span { display: inline; padding: 10px 22px; line-height: 1.62; font: 700 62px "Sans"; color: #111;
+              background: #fff; border-radius: 16px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .cap.dark span { background: #111; color: #fff; }
+  .cap.clay span { background: var(--clay); color: #fff; }
+  .top { top: 380px; }
+  .mid { top: 900px; }
+  .ai-tag { top: 1196px; z-index: 41; font-size: 22px; }
+  .brandpill { position: absolute; left: 0; right: 0; top: 1060px; z-index: 41; text-align: center; }
+  .brandpill span { display: inline-flex; align-items: center; gap: 14px; padding: 16px 28px; border-radius: 999px;
+                    background: rgba(21,42,32,.86); color: var(--linen); font: 600 32px/1 "Sans"; }
+  .brandpill b { font: 400 40px/1 "Serif"; color: #fffcf6; }
+  .ctawrap { position: absolute; left: 0; right: 0; top: 880px; z-index: 41; text-align: center; }
+  .disc { position: absolute; left: 0; right: 0; top: 1196px; z-index: 41; text-align: center; font: 500 23px "Sans"; color: rgba(255,255,255,.8); text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+</style></head>
+<body>
+<div id="shots"></div>
+<div class="dim" id="dim"></div>
+
+<div class="cap top" id="c1"><span>Ghar ka sabse</span><br><span>wasted space?</span></div>
+<div class="cap mid" id="c2"><span>Kapde sukhane ka stand</span></div>
+<div class="cap mid" id="c3"><span>Ek chair, jis pe koi</span><br><span>baithta hi nahi</span></div>
+<div class="cap mid dark" id="c4"><span>Bas thoda sa design...</span><br><span>ab dekho</span></div>
+<div class="cap mid" id="c5"><span>Subah ki chai</span></div>
+<div class="cap mid" id="c6"><span>Weekend brunch</span></div>
+<div class="cap mid" id="c7"><span>Shaam ka WFH break</span></div>
+<div class="cap top" id="c8"><span>Design, saamaan, installation</span><br><span>sab hum sambhalenge</span></div>
+<div class="cap top" id="c9"><span>Gurugram mein ho?</span></div>
+<div class="cap top clay" id="c10" style="top:520px"><span>Free home visit book karo</span></div>
+<div class="ctawrap" id="cta"><span class="cta">Book a free home visit
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+<div class="brandpill" id="brand"><span><b>Made by Us</b>madebyuswithlove.com</span></div>
+<span class="ai-tag" id="tag">AI design concepts</span>
+<div class="disc" id="disc">Images are AI-generated design concepts, not completed projects.</div>
+
+<script src="../_engine/lib.js"></script>
+<script>
+  window.DURATION = 15;
+  // [image, start, end, punch-in]
+  const S = [
+    ["before-green", 0.0, 1.75], ["before-evening", 1.75, 3.0], ["before-cafe", 3.0, 4.3], ["before-evening", 4.3, 5.2],
+    ["after-green", 5.2, 6.6], ["after-cafe", 6.6, 8.0], ["after-evening-golden", 8.0, 9.5],
+    ["style-green-retreat", 9.5, 11.7], ["style-evening-lounge", 11.7, 15.2],
+  ];
+  const cuts = S.slice(1).map((s) => s[1]);
+  window.AUDIO = { bed: "bounce", fade_out: 1.0, seed: 3,
+    sfx: [["pop", 0.1], ["pop", 0.55], ...cuts.map((c) => [c === 5.2 ? "whoosh" : "tick", c - (c === 5.2 ? 0.25 : 0)]), ["riser", 4.2, { dur: 1.0 }], ["pop", 11.8], ["pop", 12.4], ["chime", 12.9, { vel: 0.1 }]] };
+  const root = $("#shots");
+  S.forEach(([img], i) => root.insertAdjacentHTML("beforeend", `<div class="shot hidden" id="s${i}"><img class="cover" src="${IMG}${img}.webp"></div>`));
+
+  window.render = (t) => {
+    S.forEach(([, a, b], i) => {
+      const el = $("#s" + i);
+      const on = t >= a && t < b;
+      el.style.visibility = on ? "visible" : "hidden";
+      el.style.opacity = on ? 1 : 0;
+      if (!on) return;
+      // punchy social cut: quick zoom settle + tiny handheld drift
+      const p = ease.out(prog(t, a, a + 0.25));
+      const s = 1.14 - 0.1 * p + 0.02 * prog(t, a, b);
+      const dx = 6 * Math.sin(t * 1.7 + i), dy = 5 * Math.cos(t * 1.3 + i * 2);
+      el.querySelector("img").style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${s.toFixed(4)})`;
+      // the "Ab dekho" beat: darken + blur the before
+      el.style.filter = i === 3 ? `blur(${(8 * ease.out(prog(t, a, a + 0.4))).toFixed(1)}px) brightness(${(1 - 0.35 * prog(t, a, a + 0.4)).toFixed(2)})` : "none";
+    });
+    // flash on the reveal
+    $("#dim").style.background = "#fff";
+    $("#dim").style.opacity = (0.55 * (1 - prog(t, 5.2, 5.45)) * (t >= 5.2 ? 1 : 0)).toFixed(3);
+    pop("#c1", t, 0.1, 1.75);
+    pop("#c2", t, 1.85, 3.0);
+    pop("#c3", t, 3.1, 4.3);
+    pop("#c4", t, 4.4, 5.2);
+    pop("#c5", t, 5.35, 6.6);
+    pop("#c6", t, 6.7, 8.0);
+    pop("#c7", t, 8.1, 9.5);
+    pop("#c8", t, 9.6, 11.7);
+    pop("#c9", t, 11.8, 15.2);
+    pop("#c10", t, 12.4, 15.2);
+    vis("#cta", t, 12.9, null, { rise: 30 });
+    vis("#brand", t, 13.2, null, { rise: 20 });
+    vis("#tag", t, 5.3, 11.7, { rise: 0, fin: 0.2 });
+    vis("#disc", t, 12.0, null, { rise: 0 });
+    const pulse = t > 13.6 ? 1 + 0.03 * Math.sin((t - 13.6) * 6) : 1;
+    $("#cta .cta").style.transform = `scale(${pulse.toFixed(4)})`;
+  };
+  window.COVER_T = 0.6;
+</script>
+</body></html>

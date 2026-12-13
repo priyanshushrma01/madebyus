@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script>window.IMG_BASE = "../../../../web/public/images/";</script>
+<link rel="stylesheet" href="../../_engine/base.css">
+<style>
+  #stage { position: absolute; inset: 0; }
+  .L { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .L img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 45%;
+           filter: saturate(1.05) contrast(1.06) sepia(0.08); }
+  #leak { position: absolute; inset: 0; z-index: 20; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+          background: radial-gradient(ellipse at 85% 20%, rgba(255,170,90,.95), rgba(255,120,60,.35) 35%, rgba(0,0,0,0) 65%); }
+  .shade { position: absolute; inset: 0; z-index: 25; pointer-events: none;
+           background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,.5) 100%),
+                       linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.18) 26%, rgba(0,0,0,0) 42%, rgba(0,0,0,0) 70%, rgba(0,0,0,.45)); }
+  #endshade { position: absolute; inset: 0; z-index: 26; pointer-events: none; opacity: 0;
+              background: linear-gradient(rgba(10,16,12,.15), rgba(10,16,12,.55) 40%, rgba(10,16,12,.7) 70%, rgba(10,16,12,.4)); }
+  canvas#gr { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 27; opacity: .07; mix-blend-mode: overlay; pointer-events: none; }
+  .t { position: absolute; left: 60px; right: 60px; z-index: 40; text-align: center; visibility: hidden; color: #fffcf6;
+       text-shadow: 0 4px 28px rgba(0,0,0,.6), 0 1px 3px rgba(0,0,0,.4); }
+  .serif { font-family: "Serif"; }
+  .big { font-size: 200px; line-height: .9; letter-spacing: -0.02em; }
+  .mid { font-size: 112px; line-height: 1.0; letter-spacing: -0.015em; }
+  .mid em, .big em { color: var(--amber); }
+  .sub { font: 600 46px/1.2 "Sans"; letter-spacing: .02em; color: rgba(255,252,246,.95); }
+  #ctaw { position: absolute; left: 0; right: 0; top: 960px; text-align: center; z-index: 42; visibility: hidden; }
+  #ctaw .cta { font-size: 52px; padding: 34px 56px; box-shadow: 0 26px 50px -14px rgba(0,0,0,.6); }
+  #ctaw .cta svg { width: 44px; height: 44px; }
+  #wm { position: absolute; left: 0; right: 0; top: 1150px; text-align: center; z-index: 42; visibility: hidden;
+        font: 400 56px/1 "Serif"; color: #fffcf6; text-shadow: 0 3px 16px rgba(0,0,0,.6); }
+</style></head>
+<body>
+<div id="stage"></div>
+<div id="leak"></div>
+<div class="shade"></div>
+<div id="endshade"></div>
+<canvas id="gr" width="270" height="480"></canvas>
+
+<div class="t serif big" id="t1" style="top:320px">6:47 pm.</div>
+<div class="t sub" id="t1b" style="top:520px">Laptop shut. Chai's ready.</div>
+<div class="t serif mid" id="t2" style="top:330px">The best seat<br>in the house…</div>
+<div class="t serif mid" id="t3" style="top:330px"><em>…is outside.</em></div>
+<div class="t serif mid" id="t4" style="top:330px">Date night.<br><em>Zero traffic.</em></div>
+<div class="t serif mid" id="t5" style="top:330px">Sunday mornings,<br>sorted.</div>
+<div class="t serif mid" id="t6" style="top:320px">Your balcony,<br><em>your favourite room.</em></div>
+<div class="t sub" id="t6b" style="top:590px">Personalised balcony makeovers<br>in Gurugram</div>
+<div id="ctaw"><span class="cta">Book a free home visit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+<div id="wm">Made by Us</div>
+
+<script src="../../_engine/lib.js"></script>
+<script>
+  window.DURATION = 15;
+  const F = "../../_footage/frames/";
+  const A = "../../_footage/audio/";
+  // [clip, start, end, clip-time at start, push-in]
+  const SH = [
+    { clip: "chai_steam", a: 0, b: 2.5, lt: 3.3, s0: 1.0, s1: 1.04 },
+    { clip: "golden_lounge", a: 2.5, b: 4.7, lt: 0.3, s0: 1.02, s1: 1.04 },
+    { clip: "couple_relax", a: 4.7, b: 7.2, lt: 0.5, s0: 1.0, s1: 1.04 },
+    { clip: "dinner_two", a: 7.2, b: 9.4, lt: 4.2, s0: 1.0, s1: 1.03 },
+    { clip: "green_morning", a: 9.4, b: 11.2, lt: 1.8, s0: 1.0, s1: 1.04 },
+    { clip: "chai_steam", a: 11.2, b: 15.1, lt: 0.0, s0: 1.06, s1: 1.0 },
+  ];
+  const stage = $("#stage");
+  SH.forEach((s) => { s.el = document.createElement("div"); s.el.className = "L"; s.el.innerHTML = "<img>"; s.im = s.el.firstChild; stage.append(s.el); });
+  const cuts = SH.slice(1).map((s) => s.a);
+
+  window.AUDIO = { bed: "evening", music_gain: 0.75, fade_out: 1.4, seed: 5,
+    sfx: [["clink", 0.18, { vel: 0.16 }], ["chime", 11.25, { vel: 0.07 }], ["pop", 12.3, { vel: 0.12 }]],
+    layers: SH.map((s) => ({ path: A + s.clip + ".wav", at: s.a, start: s.lt, dur: s.b - s.a,
+      gain: { chai_steam: 2.6, golden_lounge: 0.9, couple_relax: 0.8, dinner_two: 1.6, green_morning: 0.8 }[s.clip], fade: 0.12 })) };
+
+  // quick, crisp text: 0.22 s blur-rise in, 0.15 s out (no long animations)
+  const show = (id, t, a, b) => vis(id, t, a, b, { fin: 0.22, fout: 0.15, rise: 18, blur: 10 });
+
+  window.render = async (t) => {
+    const jobs = [];
+    for (const s of SH) {
+      const on = t >= s.a && t < s.b;
+      s.el.style.visibility = on ? "visible" : "hidden";
+      if (!on) continue;
+      const p = prog(t, s.a, s.b);
+      s.im.style.transform = `scale(${lerp(s.s0, s.s1, p).toFixed(4)})`;
+      jobs.push(seq(s.im, F + s.clip, s.lt + (t - s.a), 240));
+    }
+    // short warm light-leak on each cut instead of slow crossfades
+    let lk = 0;
+    for (const c of cuts) { const d = t - c; if (d > -0.12 && d < 0.3) lk = Math.max(lk, d < 0 ? (d + 0.12) / 0.12 : 1 - d / 0.3); }
+    $("#leak").style.opacity = (0.7 * lk).toFixed(3);
+    $("#endshade").style.opacity = (0.85 * ease.out(prog(t, 11.6, 12.1))).toFixed(3);
+    grain($("#gr"), t, 60);
+
+    show("#t1", t, 0.1, 2.45);
+    show("#t1b", t, 0.75, 2.45);
+    show("#t2", t, 2.62, 4.65);
+    show("#t3", t, 4.85, 7.15);
+    show("#t4", t, 7.35, 9.35);
+    show("#t5", t, 9.55, 11.15);
+    show("#t6", t, 11.7, null);
+    show("#t6b", t, 12.0, null);
+    pop("#ctaw", t, 12.3, null);
+    vis("#wm", t, 12.7, null, { rise: 14 });
+    const pulse = t > 13.2 ? 1 + 0.025 * Math.sin((t - 13.2) * 5.5) : 1;
+    const c = $("#ctaw .cta"); if (t >= 12.58) c.style.transform = `scale(${pulse.toFixed(4)})`;
+    await Promise.all(jobs);
+  };
+  window.COVER_T = 1.2;
+</script>
+</body></html>

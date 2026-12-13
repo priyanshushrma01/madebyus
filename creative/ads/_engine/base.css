@@ -1,0 +1,33 @@
+@import url("fonts/fonts.css");
+:root {
+  --forest: #1f3a2e; --forest-deep: #152a20; --clay: #ad5230; --amber: #e7ad57;
+  --linen: #f7f1e6; --paper: #fffcf6; --sage: #dfe6d3; --ink: #17271f;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: var(--w, 1080px); height: var(--h, 1920px); overflow: hidden; background: #000; }
+body { position: relative; font-family: "Sans", system-ui, sans-serif; color: var(--linen); -webkit-font-smoothing: antialiased; }
+.layer { position: absolute; inset: 0; overflow: hidden; }
+img.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; will-change: transform; }
+.serif { font-family: "Serif", Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
+.abs { position: absolute; }
+.hidden { visibility: hidden; opacity: 0; }
+
+/* Small, honest disclosure tag for generated imagery (keep in all ads until legal advice says otherwise). */
+.ai-tag {
+  position: absolute; left: 60px; padding: 10px 18px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45); color: rgba(255, 255, 255, 0.92);
+  font: 600 24px/1 "Sans", sans-serif; letter-spacing: 0.04em;
+}
+
+/* Brand CTA button */
+.cta {
+  display: inline-flex; align-items: center; gap: 18px; padding: 30px 52px; border-radius: 999px;
+  background: var(--clay); color: #fff; font: 600 44px/1 "Sans", sans-serif;
+  box-shadow: 0 24px 50px -18px rgba(173, 82, 48, 0.7);
+}
+.cta svg { width: 40px; height: 40px; }
+
+/* Reels safe-zone guides (preview only): top 14%, bottom 35%, sides 6%. */
+.guides { position: absolute; inset: 0; pointer-events: none; z-index: 999; }
+.guides::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14%; background: rgba(255, 0, 0, 0.25); }
+.guides::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 35%; background: rgba(255, 0, 0, 0.25); }

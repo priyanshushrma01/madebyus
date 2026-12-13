@@ -1,0 +1,4 @@
+/* Instrument Serif / Instrument Sans: SIL Open Font License (Google Fonts), the site's brand fonts. */
+@font-face{font-family:"Serif";font-style:normal;font-weight:400;src:url(InstrumentSerif-Regular.woff2) format("woff2")}
+@font-face{font-family:"Serif";font-style:italic;font-weight:400;src:url(InstrumentSerif-Italic.woff2) format("woff2")}
+@font-face{font-family:"Sans";font-weight:400 700;src:url(InstrumentSans-Variable.woff2) format("woff2")}

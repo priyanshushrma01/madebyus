@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script>window.IMG_BASE = "../../../../web/public/images/";</script>
+<link rel="stylesheet" href="../../_engine/base.css">
+<style>
+  #stage { position: absolute; inset: 0; }
+  .L { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .L img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+  .bar { position: absolute; z-index: 20; visibility: hidden; background: #fff; box-shadow: 0 0 46px 20px rgba(255, 232, 190, .9); }
+  #barV { top: -40px; bottom: -40px; width: 14px; margin-left: -7px; }
+  #barH { left: -40px; right: -40px; height: 14px; margin-top: -7px; }
+  #flash { position: absolute; inset: 0; background: #fff; z-index: 30; opacity: 0; pointer-events: none; }
+  .vig { position: absolute; inset: 0; z-index: 35; pointer-events: none;
+         background: linear-gradient(rgba(0,0,0,.66), rgba(0,0,0,.3) 24%, rgba(0,0,0,0) 40%, rgba(0,0,0,0) 62%, rgba(0,0,0,.35)); }
+  .head { position: absolute; left: 50px; right: 50px; top: 300px; z-index: 40; text-align: center; visibility: hidden;
+          font: 700 118px/0.98 "Sans"; letter-spacing: -0.035em; color: #fff;
+          text-shadow: 0 8px 34px rgba(0,0,0,.55), 0 2px 5px rgba(0,0,0,.45); }
+  .head em { font-style: normal; color: var(--amber); }
+  .tag { position: absolute; left: 0; right: 0; top: 1120px; text-align: center; z-index: 41; visibility: hidden; }
+  .tag span { display: inline-block; padding: 18px 38px; border-radius: 999px; font: 700 46px/1 "Sans"; letter-spacing: .16em; }
+  .tag.b span { background: rgba(0,0,0,.62); color: #fff; }
+  .tag.a span { background: #fff; color: var(--forest); }
+  /* final offer: stickers over live footage, not a banner */
+  .chip { position: absolute; left: 0; right: 0; top: 850px; text-align: center; z-index: 42; visibility: hidden; }
+  .chip span { display: inline-flex; align-items: center; gap: 12px; padding: 16px 30px; border-radius: 999px; background: #fff;
+               color: var(--ink); font: 700 40px/1 "Sans"; transform: rotate(-3deg); box-shadow: 0 14px 30px -10px rgba(0,0,0,.45); }
+  .chip svg { width: 38px; height: 38px; color: var(--clay); }
+  #ctaw { position: absolute; left: 0; right: 0; top: 950px; text-align: center; z-index: 42; visibility: hidden; }
+  #ctaw .cta { font-size: 54px; padding: 36px 58px; border: 6px solid #fffcf6; transform: rotate(-1.5deg);
+               box-shadow: 0 26px 50px -14px rgba(0,0,0,.6); }
+  #ctaw .cta svg { width: 46px; height: 46px; }
+  #wm { position: absolute; left: 0; right: 0; top: 1150px; text-align: center; z-index: 42; visibility: hidden;
+        font: 400 54px/1 "Serif"; color: #fffcf6; text-shadow: 0 3px 16px rgba(0,0,0,.6); }
+  #tap { position: absolute; left: 760px; top: 1040px; width: 90px; height: 90px; margin: -45px; border-radius: 50%; z-index: 43;
+         border: 6px solid rgba(255,255,255,.95); visibility: hidden; }
+</style></head>
+<body>
+<div id="stage"></div>
+<div class="bar" id="barV"></div><div class="bar" id="barH"></div>
+<div id="flash"></div>
+<div class="vig"></div>
+<div class="head" id="h1">Same balcony.</div>
+<div class="head" id="h2"><em>Better evenings.</em></div>
+<div class="head" id="h3">Dead corner?</div>
+<div class="head" id="h4"><em>Morning chai spot.</em></div>
+<div class="head" id="h5">Too small?</div>
+<div class="head" id="h6"><em>Café for two.</em></div>
+<div class="head" id="h7">Your balcony<br><em>could be next.</em></div>
+<div class="tag b" id="tb"><span>BEFORE</span></div>
+<div class="tag a" id="ta"><span>AFTER</span></div>
+<div class="chip" id="chip"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Gurugram</span></div>
+<div id="ctaw"><span class="cta">Book a free home visit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+<div id="wm">Made by Us</div>
+<div id="tap"></div>
+
+<script src="../../_engine/lib.js"></script>
+<script>
+  window.DURATION = 14;
+  const F = "../../_footage/frames/";
+  // Shots in stacking order. clip = footage (frame sequence), img = still. wipe = reveal direction over 0.3 s.
+  const SH = [
+    { clip: "golden_lounge", a: 0, b: 0.5, lt: 3.0, s0: 1.14, s1: 1.04 },          // 0.5 s "after" flash hook
+    { img: "before-evening", a: 0.5, b: 1.85, before: true, whip: 1 },
+    { clip: "golden_lounge", a: 1.5, b: 3.75, lt: 0.2, wipe: "lr" },
+    { img: "before-green", a: 3.75, b: 5.35, before: true, whip: -1 },
+    { clip: "green_morning", a: 5.0, b: 7.0, lt: 1.2, wipe: "rl" },
+    { img: "before-cafe", a: 7.0, b: 8.1, before: true, whip: 1 },
+    { img: "after-cafe", a: 7.75, b: 9.25, wipe: "tb", s0: 1.0, s1: 1.12 },
+    // beat montage (quarter-beat cuts)
+    { clip: "couple_relax", a: 9.25, b: 9.5, lt: 1.0 },
+    { clip: "dinner_two", a: 9.5, b: 9.75, lt: 5.0 },
+    { img: "after-green", a: 9.75, b: 10.0, s0: 1.1, s1: 1.0 },
+    { clip: "golden_lounge", a: 10.0, b: 10.25, lt: 4.2 },
+    { img: "style-family-hangout", a: 10.25, b: 10.5, s0: 1.1, s1: 1.0 },
+    { clip: "green_morning", a: 10.5, b: 10.75, lt: 5.5 },
+    { clip: "couple_relax", a: 10.75, b: 14.1, lt: 2.4, s0: 1.08, s1: 1.0 },       // live final shot under the offer
+  ];
+  const stage = $("#stage");
+  SH.forEach((s, i) => {
+    s.el = document.createElement("div");
+    s.el.className = "L";
+    s.el.innerHTML = `<img ${s.img ? `src="${IMG}${s.img}.webp"` : ""}>`;
+    s.im = s.el.firstChild;
+    stage.append(s.el);
+  });
+  const reveals = SH.filter((s) => s.wipe).map((s) => s.a);
+  const beat = 0.5;
+
+  window.AUDIO = { bed: "punch", bed_args: { drop: 1.5, stops: [5.0, 7.75, 10.75] }, fade_out: 0.9, seed: 11,
+    sfx: [["swish", 0.36, { vel: 0.35 }], ["riser", 0.5, { dur: 1.0, vel: 0.22 }], ["impact", 1.5],
+          ["swish", 3.7], ["riser", 4.2, { dur: 0.8, vel: 0.18 }], ["impact", 5.0, { vel: 0.42 }],
+          ["swish", 6.96], ["impact", 7.75, { vel: 0.42 }],
+          ...[9.25, 9.5, 9.75, 10.0, 10.25, 10.5].map((x) => ["snap", x, { vel: 0.22 }]),
+          ["impact", 10.75, { vel: 0.3 }], ["pop", 11.15], ["pop", 11.45], ["snap", 12.55, { vel: 0.35 }]] };
+
+  window.render = async (t) => {
+    const jobs = [];
+    let shake = 0;
+    for (const r of reveals) if (t >= r && t < r + 0.35) shake = 1 - (t - r) / 0.35;
+    const sx = 14 * shake * Math.sin(t * 90), sy = 10 * shake * Math.cos(t * 77);
+    stage.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+    $("#barV").style.visibility = $("#barH").style.visibility = "hidden";
+
+    for (const s of SH) {
+      const on = t >= s.a && t < s.b;
+      s.el.style.visibility = on ? "visible" : "hidden";
+      if (!on) continue;
+      const lt = t - s.a, p = prog(t, s.a, s.b);
+      let sc = lerp(s.s0 ?? 1.06, s.s1 ?? 1.0, ease.out(p)), tx = 0, blur = 0;
+      if (s.before) {
+        // handheld drift + snap-zoom on every beat
+        sc = 1.1 + 0.04 * p;
+        const sinceBeat = (t + 1e-6) % beat;
+        sc += 0.035 * Math.exp(-sinceBeat / 0.07);
+        tx = 8 * Math.sin(t * 2.1);
+        if (s.whip) { const w = 1 - ease.out(prog(t, s.a, s.a + 0.2)); tx += s.whip * 520 * w; blur = 16 * w; }
+        s.el.style.filter = `saturate(0.8) brightness(0.95) blur(${blur.toFixed(1)}px)`;
+      }
+      s.im.style.transform = `translate(${tx.toFixed(1)}px, ${(6 * Math.cos(t * 1.7)).toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      if (s.clip) jobs.push(seq(s.im, F + s.clip, s.lt + lt, 240));
+      // light-bar wipe reveal
+      if (s.wipe) {
+        const w = ease.inOut(prog(t, s.a, s.a + 0.3)), q = (100 * (1 - w)).toFixed(2);
+        s.el.style.clipPath = s.wipe === "lr" ? `inset(0 ${q}% 0 0)` : s.wipe === "rl" ? `inset(0 0 0 ${q}%)` : `inset(0 0 ${q}% 0)`;
+        if (w > 0 && w < 1) {
+          if (s.wipe === "tb") { $("#barH").style.visibility = "visible"; $("#barH").style.top = (100 * w).toFixed(2) + "%"; }
+          else { $("#barV").style.visibility = "visible"; $("#barV").style.left = (s.wipe === "lr" ? 100 * w : 100 * (1 - w)).toFixed(2) + "%"; }
+        }
+      }
+    }
+    // flash on reveals and on montage cuts
+    let fl = 0;
+    for (const r of reveals) fl = Math.max(fl, 0.65 * (1 - prog(t, r + 0.28, r + 0.5)) * (t >= r + 0.28 ? 1 : 0));
+    for (const c of [9.25, 9.5, 9.75, 10.0, 10.25, 10.5, 10.75]) fl = Math.max(fl, 0.35 * (1 - prog(t, c, c + 0.08)) * (t >= c ? 1 : 0));
+    $("#flash").style.opacity = fl.toFixed(3);
+
+    pop("#h1", t, 0.55, 1.5);  pop("#h2", t, 1.78, 3.75);
+    pop("#h3", t, 3.95, 5.0);  pop("#h4", t, 5.28, 7.0);
+    pop("#h5", t, 7.15, 7.75); pop("#h6", t, 8.03, 9.25);
+    pop("#h7", t, 10.85, null);
+    const B = [[0.55, 1.5], [3.95, 5.0], [7.15, 7.75]], A = [[1.78, 3.75], [5.28, 7.0], [8.03, 9.25]];
+    const inR = (R) => R.find(([a, b]) => t >= a && t < b);
+    $("#tb").style.visibility = inR(B) ? "visible" : "hidden";
+    $("#ta").style.visibility = inR(A) ? "visible" : "hidden";
+    pop("#chip", t, 11.15, null);
+    pop("#ctaw", t, 11.45, null);
+    vis("#wm", t, 11.8, null, { rise: 16 });
+    // tap cue on the button, then a gentle pulse
+    const tp = prog(t, 12.55, 13.05);
+    const tap = $("#tap");
+    tap.style.visibility = t >= 12.55 && t < 13.05 ? "visible" : "hidden";
+    tap.style.transform = `scale(${(0.5 + 1.4 * tp).toFixed(3)})`;
+    tap.style.opacity = (1 - tp).toFixed(3);
+    const press = t >= 12.55 && t < 12.75 ? 0.94 : 1 + (t > 12.75 ? 0.025 * Math.sin((t - 12.75) * 6) : 0);
+    $("#ctaw .cta").style.transform = `rotate(-1.5deg) scale(${press.toFixed(4)})`;
+    await Promise.all(jobs);
+  };
+  window.COVER_T = 2.4;
+</script>
+</body></html>

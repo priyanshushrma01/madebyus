@@ -96,6 +96,24 @@ These override anything below or in `research/` that conflicts.
   - **Clipped sections** use `overflow-clip`, not `overflow-hidden`. Tapping a partly hidden design chip used to scroll the hero sideways.
   - **Budget cards:** the selected card fills forest green with an amber tick, and the others dim. The button reads "Get my {Level} estimate".
   - **Consent banner:** a compact bar flush to the bottom edge that never covers the hero CTA. The sticky bar lifts above it while it is open.
+- **Meta ad creatives, round 1 (12 Dec 2026):** live site is https://madebyuswithlove.com.
+  - **What exists:** six ready-to-test ads in `creative/ads/` (see its README for briefs, Meta copy and the test plan), plus `creative-testing-sheet.csv`.
+  - **How they're built:** rendered by `creative/ads/_engine` (HTML pages, then headless Chrome, then ffmpeg) from the website concept images.
+  - **Audio:** music and sound effects are synthesised by us and wholly owned.
+  - **Voiceover:** none yet. A Hinglish VO script for ad 03 is ready to record; AI VO needs an account with commercial rights.
+  - **Ads:** see Meta setup below (V2 01v2 and 03v2c live since 13 Dec).
+- **Meta ad creatives V2 (12 Dec 2026):** `creative/ads/v2/` (see its README). V1 is kept.
+  - **What changed:** real moving footage from Google Flow, faster cuts, larger text, sticker CTAs over live shots, and two Hinglish hooks for ad 03.
+  - **Flow video:** Veo 3.1 Lite in Frames mode (image-to-video), 720p, 8s, 10 credits each; the free tier has 50 credits/day.
+    - Clips are in `creative/ads/_footage/` (originals, 30fps frame sequences, ambience WAVs).
+    - The browser pane doesn't save Flow downloads, so clips were fetched from Flow's signed download URL.
+    - Uploading our own "before" photo requires a founder to accept Flow's image-rights prompt.
+  - **Hinglish AI voiceover (12 Dec):**
+    - **Kokoro-82M (local, Apache-2.0):** intelligible but a clearly non-native accent, so not ad-ready. A test cut is in `v2/03-…`.
+    - **Indic Parler-TTS (13 Dec):** access accepted by a founder. Its "Rohit" voice is the clearest AI option by speech recognition. A founder chose it on 13 Dec. Ad 03 was retimed to the voice: **03v2c** is hook A (18 s, `?vo=rohit`) and **03v2d** is hook B (`?hook=b&vo=rohit`). Both are ready to test against the captions-only 03v2a/b.
+    - **Default recommendation:** the founder records the VO.
+  - **AI tags:** the founders asked (12 Dec) to remove "AI design concept" text from all ads. V2 has none. Claude flagged the ASCI/Meta disclosure risk and Flow watermark/commercial-terms questions; legal read still pending.
+  - **Ads:** 01v2 and 03v2c went live on 13 Dec 2026 (see Meta setup).
 - **Disclosure, a founders' decision that changes an earlier rule:**
   - "AI concept" badges and "AI" wording were removed from the site.
   - The Gemini sparkle watermark was removed from the site images.
@@ -103,6 +121,27 @@ These override anything below or in `research/` that conflicts.
   - **Claude flagged:** ASCI's AI-ad guidance may still require explicit AI disclosure in ads. Get a legal read before running paid ads with these images, and keep "AI concept" labels in Meta ads until then.
   - Never present any concept as a completed project.
 - **Before/after pairs:** may be fully AI-generated if the pair is disclosed as an illustrative concept (see the disclosure note above). A real "before" photo is preferred once one exists.
+- **V3 ad creatives: parked as drafts (13 Dec 2026).** `creative/ads/v3/` has two music-led cuts of the relatable Hinglish reel (03v3a/b). Paused pending a Gemini TTS female voice and Flow credits (Google AI Plus upgrade); the before/after, chai and working-couples V3 ads aren't made yet.
+- **Meta setup (13 Dec 2026):**
+  - **Business portfolio:** "Made by Us", ID 1948395819191659 (the old empty Remmedi portfolio, renamed; the portfolio limit was reached).
+  - **Facebook Page:** "Made by Us", ID 61597188465176. No Instagram account yet.
+  - **Ad account:** "Made by Us - Ads", ID 1483389856502311, INR, Asia/Kolkata. **No payment method** on purpose.
+  - **Pixel / dataset:** "Made by Us - Website", ID 2077078923004643. Meta's own automatic CAPI is off, so only our server sends CAPI events.
+  - **Vercel production env:** `NEXT_PUBLIC_META_PIXEL_ID` and `META_CAPI_TOKEN` are set. Tokens come from Events Manager → Settings → Generate access token; copying inside the browser pane doesn't reach the Mac clipboard. A CAPI token can't read the Pixel, so test it by sending events, not with a Graph GET.
+  - **Verified 13 Dec:** PageView, WhatsAppClick, CallClick, EnquiryOpen, EnquirySubmit and Lead arrive from browser and server with the same event IDs, and Meta deduplicates them. A repeat enquiry from a phone already in the CRM sends no Lead (by design). `META_TEST_EVENT_CODE` is removed, so events are live.
+  - **Test leads to delete in `/admin`:** "TEST Claude deploy check" (+91 90000 00001) and "CAPI Test" (+91 90000 00002).
+  - **Domain:** madebyuswithlove.com verified in the portfolio (13 Dec) via the `facebook-domain-verification` meta tag in `web/src/app/layout.tsx`. Keep that tag.
+  - **Campaign PUBLISHED 13 Dec 2026** (founder approved; both ads "Processing" in Meta review at publish time): "MBU | Leads | Test 1 | Sector 44 5km | V2 video" (ID 52567977094543), Leads objective, Advantage+ leads campaign, campaign budget **₹200/day** (founder's choice, 13 Dec: the account holds about ₹1,000 of funds; Meta may spend up to ₹350 on a day, at most ₹1,400 a week).
+    - **Ad set** 52567977094743 "Sector 44 5km | 25-55 | Advantage+ | Website Lead": conversion location Website, Pixel event Lead, one 5 km pin on "Sector-44, Gurgaon", minimum age 25 (suggested 25–55), Advantage+ audience, Advantage+ placements.
+    - **Ad 1** 52567977094943 "01v2 | Before-after reveal | 9x16 14s": V2 video uploaded, README copy, headline "Book a free home visit", description "Balcony makeovers in Gurugram. Visuals are design concepts.", CTA Book now. Page Made by Us, URL https://madebyuswithlove.com/ with `utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_content={{ad.name}}`. Meta AI media, Advantage+ creative enhancements and "Add video effects" off.
+    - **Ad 2** 52567980415743 "03v2c | Hinglish VO Rohit | 9x16 18s": the Rohit voiceover cut `MBU_03v2c_wasted-space-hinglish_VO-rohit_9x16_18s.mp4` (founder's choice, 13 Dec, over the captions-only 03v2a), original crops, the 03 Hinglish copy ("WFH break" → "shaam ke sukoon"), headline "Free home visit · Gurugram", same description, URL and UTMs, CTA Book now. Meta AI media, creative enhancements and video effects off.
+    - Still on by default in both ads (presentation only, footage untouched): Relevant comments, Reveal details over time, Show spotlights.
+    - Only 2 ads, because ₹200/day split 4 ways is too thin to learn from. The founder uploaded the V1 01 video by mistake once; it sits unused in the media library.
+    - **AI disclosure:** the founder chose to publish **without** Meta's "made or edited with AI" box (13 Dec), against Claude's recommendation; the description line "Visuals are design concepts." is the only disclosure. Legal read still pending.
+    - No Instagram profile connected; Meta shows the Facebook Page on Instagram placements.
+    - Meta defaulted the ad set to WhatsApp messaging on **+91 70424 11732**, which is not the business number; it was switched to Website. Watch for that default on new ad sets.
+    - **After publishing:** watch Meta review, then judge on cost per qualified lead and bookings (not CPL) after about 5 days / ₹1,000. Still to do: rotate the CAPI token (exposed in chat), delete the two test leads in `/admin`.
+  - **Deploys:** production was deployed from the local folder with `vercel --prod`; `.vercelignore` keeps `creative/` and `research/` (about 700 MB) out of the upload.
 
 ## Planned build (original plan)
 1. Mobile-first, high-converting landing page with strong imagery, emotional copy and minimal friction.
@@ -119,7 +158,7 @@ These override anything below or in `research/` that conflicts.
 5. Conversion journeys: direct call and WhatsApp are both prominent, plus a short callback form, a free design consultation, and photo submission for a manually made personalised concept. **No single primary CTA until testing.**
 
 ## Rules for all work
-- **AI imagery:** on the site, use one design-concept disclosure per gallery plus the footer (founders' decision, 11 Dec 2026). In ads, label AI images "AI concept" until legal says otherwise. Never present one as a completed customer project. ASCI's AI ad guidelines took effect around late Dec 2026, and a disclaimer doesn't cure a misleading ad.
+- **AI imagery:** on the site, the footer disclosure only. In ads, the founders removed "AI concept" labels (12 Dec 2026). Get a legal read on ASCI/Meta disclosure before spending, and consider Meta's own AI-disclosure toggle. Never present one as a completed customer project. ASCI's AI ad guidelines took effect around late Dec 2026, and a disclaimer doesn't cure a misleading ad.
   - A "before" must be a real balcony photo we have the right to use; the "after" is the labelled concept.
   - Concepts must respect real Gurugram balcony constraints: grills or railings, AC unit, 4–8 ft depth, facing towers.
 - **Claims:** no AQI, air-purification or health claims. No promises of visit speed, install duration or guarantees until Founder 2 has validated them operationally.

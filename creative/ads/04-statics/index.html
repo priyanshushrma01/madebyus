@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html style="--w:1080px;--h:1350px"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../_engine/base.css">
+<style>
+  .v { position: absolute; inset: 0; display: none; }
+  .ai-tag { font-size: 21px; padding: 9px 16px; }
+  /* V1: before/after split */
+  #v1 .after, #v1 .before { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
+  #v1 .before { clip-path: inset(0 58% 0 0); }
+  #v1 .line { position: absolute; top: 0; bottom: 0; left: 42%; width: 6px; margin-left: -3px; background: #fffcf6; }
+  #v1 .knob { position: absolute; left: 42%; top: 52%; width: 104px; height: 104px; margin: -52px; border-radius: 50%; background: #fffcf6; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  #v1 .knob svg { width: 46px; height: 46px; color: var(--forest); }
+  #v1 .shade { position: absolute; left: 0; right: 0; top: 0; height: 520px; background: linear-gradient(rgba(10,20,15,.75), rgba(10,20,15,.3) 60%, transparent); }
+  #v1 h1 { position: absolute; top: 70px; left: 0; right: 0; text-align: center; font-size: 108px; line-height: 1.0; color: #fffcf6; }
+  #v1 h1 em { color: var(--amber); }
+  #v1 .pill { position: absolute; top: 330px; padding: 12px 22px; border-radius: 999px; font: 700 24px/1 "Sans"; letter-spacing: .14em; }
+  #v1 .pill.b { left: 40px; background: rgba(0,0,0,.55); color: #fff; }
+  #v1 .pill.a { right: 40px; background: #fffcf6; color: var(--forest); }
+  .band { position: absolute; left: 0; right: 0; bottom: 0; height: 230px; background: var(--forest); display: flex; align-items: center; justify-content: space-between; padding: 0 48px; gap: 24px; }
+  .band .t { font-size: 34px; line-height: 1.25; color: var(--linen); }
+  .band .t b { display: block; font: 400 50px/1.05 "Serif"; color: #fffcf6; margin-bottom: 8px; }
+  .band .cta { padding: 26px 34px; font-size: 34px; white-space: nowrap; }
+  .band .cta svg { width: 30px; height: 30px; }
+  #v1 .ai-tag { top: 1060px; left: 40px; }
+  /* V2: lifestyle */
+  #v2 img.cover { object-position: 50% 60%; }
+  #v2 .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(10,20,15,.0) 35%, rgba(10,20,15,.55) 62%, rgba(12,24,18,.94) 100%); }
+  #v2 .wrap { position: absolute; left: 64px; right: 64px; bottom: 70px; }
+  #v2 .eyebrow { font: 600 26px/1 "Sans"; letter-spacing: .26em; text-transform: uppercase; color: var(--amber); }
+  #v2 h1 { margin-top: 22px; font-size: 112px; line-height: .98; color: #fffcf6; }
+  #v2 h1 em { color: var(--amber); }
+  #v2 p { margin-top: 24px; font-size: 36px; line-height: 1.35; color: rgba(247,241,230,.88); max-width: 860px; }
+  #v2 .row { margin-top: 38px; display: flex; align-items: center; gap: 28px; }
+  #v2 .row .cta { padding: 26px 40px; font-size: 36px; }
+  #v2 .row .cta svg { width: 32px; height: 32px; }
+  #v2 .row span.u { font-size: 28px; color: rgba(247,241,230,.75); }
+  #v2 .ai-tag { top: 40px; left: auto; right: 40px; }
+  /* V3: notes-app native */
+  #v3 { background: #f5f2ea; }
+  #v3 .note { position: absolute; left: 0; right: 0; top: 0; height: 600px; padding: 56px 64px 0; background: #fffdf7; border-bottom: 1px solid #e6dfcf; }
+  #v3 .bar { font: 600 28px/1 "Sans"; color: #d79a2b; display: flex; justify-content: space-between; }
+  #v3 h2 { margin-top: 36px; font: 700 52px/1.15 "Sans"; color: #1a1a1a; }
+  #v3 ul { margin-top: 24px; list-style: none; font: 500 44px/1.55 "Sans"; color: #333; }
+  #v3 ul li s { text-decoration-thickness: 4px; text-decoration-color: var(--clay); color: #777; }
+  #v3 ul li.go { color: var(--forest); font-weight: 700; }
+  #v3 .pic { position: absolute; left: 0; right: 0; top: 600px; bottom: 0; overflow: hidden; }
+  #v3 .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+  #v3 .ai-tag { top: 30px; left: 30px; }
+  #v3 .cta { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); white-space: nowrap; }
+  #v3 .loc { position: absolute; left: 0; right: 0; bottom: 170px; text-align: center; }
+  #v3 .loc span { display: inline-block; padding: 12px 24px; border-radius: 999px; background: rgba(21,42,32,.85); color: var(--linen); font: 600 28px/1 "Sans"; }
+</style></head>
+<body>
+<div class="v" id="v1">
+  <img class="after" src="../../../web/public/images/after-evening-golden.webp">
+  <img class="before" src="../../../web/public/images/before-evening.webp">
+  <div class="line"></div><div class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div>
+  <div class="shade"></div>
+  <h1 class="serif">Same balcony.<br><em>Better evenings.</em></h1>
+  <span class="pill b">BEFORE</span><span class="pill a">AFTER</span>
+  <span class="ai-tag">AI design concept</span>
+  <div class="band">
+    <div class="t"><b>Made by Us</b>Balcony makeovers in Gurugram</div>
+    <span class="cta">Book a free home visit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</div>
+
+<div class="v" id="v2">
+  <img class="cover" src="../../../web/public/images/moment-couple.webp">
+  <div class="shade"></div>
+  <span class="ai-tag">AI design concept</span>
+  <div class="wrap">
+    <div class="eyebrow">Balcony makeovers · Gurugram</div>
+    <h1 class="serif">Your balcony,<br><em>your favourite room.</em></h1>
+    <p>Designed for your space and the way you unwind. Installed by our team.</p>
+    <div class="row"><span class="cta">Book a free home visit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="u">Made by Us</span></div>
+  </div>
+</div>
+
+<div class="v" id="v3">
+  <div class="note">
+    <div class="bar"><span>&lsaquo; Notes</span><span>Done</span></div>
+    <h2>Our balcony is currently used for:</h2>
+    <ul>
+      <li><s>drying clothes</s></li>
+      <li><s>storing old boxes</s></li>
+      <li><s>pigeon parking</s></li>
+      <li class="go">→ evening chai, finally</li>
+    </ul>
+  </div>
+  <div class="pic"><img src="../../../web/public/images/after-evening-golden.webp"></div>
+  <span class="ai-tag" style="top:630px">AI design concept</span>
+  <div class="loc"><span>Gurugram · Made by Us</span></div>
+  <span class="cta">Book a free home visit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+</div>
+
+<script src="../_engine/lib.js"></script>
+<script>
+  window.W = 1080; window.H = 1350;
+  const v = new URLSearchParams(location.search).get("v") || "1";
+  $("#v" + v).style.display = "block";
+  window.render = () => {};
+</script>
+</body></html>

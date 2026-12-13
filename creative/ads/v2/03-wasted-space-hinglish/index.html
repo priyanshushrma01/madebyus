@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script>window.IMG_BASE = "../../../../web/public/images/";</script>
+<link rel="stylesheet" href="../../_engine/base.css">
+<style>
+  #stage { position: absolute; inset: 0; }
+  .L { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .L img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+  #flash { position: absolute; inset: 0; background: #fff; z-index: 30; opacity: 0; pointer-events: none; }
+  /* Instagram-native "Classic" text: white rounded boxes, bold black text */
+  .cap { position: absolute; left: 70px; right: 70px; z-index: 40; text-align: center; visibility: hidden; transform-origin: 50% 50%; }
+  .cap span { display: inline; padding: 8px 22px; line-height: 1.58; font: 700 66px "Sans"; letter-spacing: -0.01em; color: #111;
+              background: #fff; border-radius: 18px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .cap.dark span { background: rgba(17,17,17,.92); color: #fff; }
+  .cap.clay span { background: var(--clay); color: #fff; }
+  .up { top: 330px; }
+  .lo { top: 940px; }
+  .sticker { position: absolute; z-index: 42; visibility: hidden; }
+  #arrow { left: 470px; top: 830px; width: 140px; height: 140px; color: #fff; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+  #ctaw { position: absolute; left: 0; right: 0; top: 990px; text-align: center; z-index: 42; visibility: hidden; }
+  #ctaw .cta { font-size: 52px; padding: 34px 54px; border: 6px solid #fff; box-shadow: 0 24px 50px -14px rgba(0,0,0,.6); }
+  #ctaw .cta svg { width: 44px; height: 44px; }
+  #brand { position: absolute; left: 0; right: 0; top: 1170px; text-align: center; z-index: 42; visibility: hidden; }
+  #brand span { display: inline-flex; gap: 10px; align-items: center; padding: 12px 24px; border-radius: 999px; background: rgba(21,42,32,.85);
+                color: #fffcf6; font: 400 40px/1 "Serif"; }
+  #tap { position: absolute; left: 760px; top: 1072px; width: 90px; height: 90px; margin: -45px; border-radius: 50%; z-index: 43;
+         border: 6px solid rgba(255,255,255,.95); visibility: hidden; }
+</style></head>
+<body>
+<div id="stage"></div>
+<div id="flash"></div>
+
+<div class="cap up" id="h1"></div>
+<div class="cap up" id="h2"></div>
+<div class="cap lo" id="c3"><span>Purane gamle. Raddi.</span></div>
+<div class="cap lo" id="c4"><span>Aur ek kursi jis pe</span><br><span>koi nahi baithta</span></div>
+<div class="cap up dark" id="c5"><span>Chalo, isko theek karte hain</span></div>
+<div class="cap lo" id="c6"><span>Subah ki chai</span></div>
+<div class="cap lo" id="c7"><span>Shaam ka WFH break</span></div>
+<div class="cap lo" id="c8"><span>Weekend date night, ghar pe</span></div>
+<div class="cap up" id="c9"><span>Design se installation tak</span><br><span>sab hum karte hain</span></div>
+<div class="cap up" id="c10"><span>Gurugram mein ho?</span></div>
+<div class="cap up clay" id="c11" style="top:460px"><span>Free home visit book karo</span></div>
+<svg class="sticker" id="arrow" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M30 10c25 10 35 35 22 70"/><path d="M34 66l18 16 14-20"/></svg>
+<div id="ctaw"><span class="cta">Book a free home visit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+<div id="brand"><span>Made by Us</span></div>
+<div id="tap"></div>
+
+<script src="../../_engine/lib.js"></script>
+<script>
+  const F = "../../_footage/frames/", A = "../../_footage/audio/";
+  const Q = new URLSearchParams(location.search);
+  // Cut timings. Default = captions-only cut (15 s). ?vo=rohit = edit retimed to the Rohit voiceover (18 s).
+  // h2..c4: hook / before captions; rev: the reveal cut; c6..c8: lifestyle lines (shots cut 0.15 s before);
+  // c9: "design se installation"; c10/c11: CTA lines; the end-card stickers follow c11.
+  const CUTS = {
+    captions: { dur: 15, h2: 1.32, c3: 2.62, c4: 3.32, rev: 4.6, c6: 4.75, c7: 6.55, c8: 8.35, c9: 9.95, c10: 11.75, c11: 12.3 },
+    rohit:    { dur: 18, h2: 1.25, c3: 3.65, c4: 4.46, rev: 6.7, c6: 6.85, c7: 8.45, c8: 10.05, c9: 11.85, c10: 14.45, c11: 15.4,
+                vo: "../../_footage/vo/ai_parler_Rohit_hookA_retimed.wav" },
+  };
+  // Hook B + Rohit: same edit after the hook (the hook B lines run the same length); only the h2 cut moves.
+  CUTS.rohit_b = { ...CUTS.rohit, h2: 1.82, vo: "../../_footage/vo/ai_parler_Rohit_hookB_retimed.wav" };
+  const VOQ = Q.get("vo");
+  const HOOK = Q.get("hook") || "a";   // two hooks to A/B test: ?hook=b swaps the hook copy (and the hook voice)
+  const K = CUTS[VOQ + (HOOK === "b" ? "_b" : "")] || CUTS[VOQ] || CUTS.captions;
+  if (HOOK === "b" && CUTS[VOQ] && !CUTS[VOQ + "_b"]) throw new Error("no hook B timing for vo=" + VOQ);
+  const VO = K.vo || (VOQ && !CUTS[VOQ] ? VOQ : null);   // any other ?vo=<wav> mixes over the caption cut
+  window.DURATION = K.dur;
+  const r3 = (x) => Math.round(x * 1000) / 1000;   // keep derived times on exact values (no float drift)
+  const H = HOOK === "a"
+    ? ["<span>Gurugram mein</span><br><span>₹2 crore ka flat…</span>", "<span>…aur balcony mein sirf</span><br><span>kapde sukh rahe hain</span>"]
+    : ["<span>Balcony hai</span><br><span>ya storeroom?</span>", "<span>Kapde, dabbe,</span><br><span>kabootar…</span>"];
+  $("#h1").innerHTML = H[0]; $("#h2").innerHTML = H[1];
+
+  const SH = [
+    { img: "before-evening", a: 0, b: r3(K.h2 - 0.02), z: [1.08, 1.12], ox: "50% 55%" },
+    { img: "before-evening", a: r3(K.h2 - 0.02), b: r3(K.c3 - 0.02), z: [1.45, 1.5], ox: "72% 62%" },   // punch in on the drying stand
+    { img: "before-green", a: r3(K.c3 - 0.02), b: r3(K.c4 - 0.02), z: [1.1, 1.16] },
+    { img: "before-cafe", a: r3(K.c4 - 0.02), b: K.rev, z: [1.1, 1.2] },
+    { clip: "green_morning", a: K.rev, b: r3(K.c7 - 0.15), lt: 1.0, z: [1.12, 1.0] },
+    { clip: "golden_lounge", a: r3(K.c7 - 0.15), b: r3(K.c8 - 0.15), lt: 0.4, z: [1.0, 1.04] },
+    { clip: "dinner_two", a: r3(K.c8 - 0.15), b: r3(K.c9 - 0.15), lt: 4.4, z: [1.0, 1.04] },
+    { clip: "couple_relax", a: r3(K.c9 - 0.15), b: r3(K.c10 - 0.15), lt: 0.8, z: [1.0, 1.04] },
+    { clip: "golden_lounge", a: r3(K.c10 - 0.15), b: r3(K.dur + 0.1), lt: 2.4, z: [1.06, 1.0] },
+  ];
+  const stage = $("#stage");
+  SH.forEach((s) => { s.el = document.createElement("div"); s.el.className = "L"; s.el.innerHTML = `<img ${s.img ? `src="${IMG}${s.img}.webp"` : ""}>`; s.im = s.el.firstChild; if (s.ox) s.im.style.transformOrigin = s.ox; stage.append(s.el); });
+
+  const E = K.c11;   // end-card stickers: arrow E+0.3, button E+0.6, brand E+0.9, tap E+1.3
+  window.AUDIO = { bed: "bounce", fade_out: 1.0, seed: 4, music_ranges: [[r3(K.rev - 0.35), K.rev, 0.0]],
+    sfx: [["pop", 0.1], ["pop", K.h2], ["snap", r3(K.c3 - 0.02)], ["snap", r3(K.c4 - 0.02)], ["riser", r3(K.rev - 1.0), { dur: 0.7, vel: 0.2 }], ["whoosh", r3(K.rev - 0.25), { dur: 0.5 }], ["impact", K.rev, { vel: 0.35 }],
+          ["pop", K.c6, { vel: 0.18 }], ["swish", r3(K.c7 - 0.2)], ["pop", K.c7, { vel: 0.18 }], ["swish", r3(K.c8 - 0.2)], ["pop", K.c8, { vel: 0.18 }], ["swish", r3(K.c9 - 0.2)],
+          ["pop", K.c9], ["pop", K.c10], ["pop", E], ["pop", r3(E + 0.6)], ["snap", r3(E + 1.3), { vel: 0.3 }]],
+    layers: SH.filter((s) => s.clip).map((s) => ({ path: A + s.clip + ".wav", at: s.a, start: s.lt, dur: s.b - s.a, gain: 0.45, fade: 0.1 })) };
+
+  // Optional voiceover track: ?vo=<wav relative to this page>. Music and ambience duck underneath it.
+  if (VO) {
+    AUDIO.layers.forEach((l) => (l.gain *= 0.5));
+    AUDIO.layers.push({ path: VO, at: 0, gain: 1.0, fade: 0.01 });
+    AUDIO.music_gain = 0.42;
+  }
+
+  window.render = async (t) => {
+    const jobs = [];
+    for (const s of SH) {
+      const on = t >= s.a && t < s.b;
+      s.el.style.visibility = on ? "visible" : "hidden";
+      if (!on) continue;
+      const lt = t - s.a, p = prog(t, s.a, s.b);
+      // phone-camera feel: quick punch-in settle on each cut + handheld wobble
+      const punch = 0.08 * (1 - ease.out(prog(t, s.a, s.a + 0.22)));
+      const sc = lerp(s.z[0], s.z[1], p) + punch;
+      const hx = (s.img ? 9 : 4) * Math.sin(t * 2.7) + 3 * Math.sin(t * 7.1), hy = (s.img ? 8 : 3) * Math.cos(t * 2.3);
+      s.im.style.transform = `translate(${hx.toFixed(1)}px, ${hy.toFixed(1)}px) scale(${sc.toFixed(4)}) rotate(${(0.25 * Math.sin(t * 1.9)).toFixed(3)}deg)`;
+      // "theek karte hain" beat: darken + zoom blur into the reveal
+      s.el.style.filter = s.img === "before-cafe" ? `brightness(${(1 - 0.4 * prog(t, r3(K.rev - 0.6), K.rev)).toFixed(2)}) blur(${(14 * ease.in(prog(t, r3(K.rev - 0.3), K.rev))).toFixed(1)}px)` : "none";
+      if (s.clip) jobs.push(seq(s.im, F + s.clip, s.lt + lt, 240));
+    }
+    $("#flash").style.opacity = (t >= K.rev ? 0.8 * (1 - prog(t, K.rev, r3(K.rev + 0.25))) : 0).toFixed(3);
+
+    pop("#h1", t, 0.1, r3(K.h2 - 0.02));   pop("#h2", t, K.h2, r3(K.c3 - 0.02));
+    pop("#c3", t, K.c3, r3(K.c4 - 0.02));  pop("#c4", t, K.c4, r3(K.rev - 0.3));
+    pop("#c5", t, r3(K.rev - 0.65), r3(K.rev - 0.05));
+    pop("#c6", t, K.c6, r3(K.c7 - 0.15));  pop("#c7", t, K.c7, r3(K.c8 - 0.15));  pop("#c8", t, K.c8, r3(K.c9 - 0.15));
+    pop("#c9", t, K.c9, r3(K.c10 - 0.15));
+    pop("#c10", t, K.c10, null); pop("#c11", t, E, null);
+    pop("#arrow", t, r3(E + 0.3), null);
+    pop("#ctaw", t, r3(E + 0.6), null);
+    vis("#brand", t, r3(E + 0.9), null, { rise: 14 });
+    const tp = prog(t, r3(E + 1.3), r3(E + 1.8)), tap = $("#tap");
+    tap.style.visibility = t >= r3(E + 1.3) && t < r3(E + 1.8) ? "visible" : "hidden";
+    tap.style.transform = `scale(${(0.5 + 1.4 * tp).toFixed(3)})`; tap.style.opacity = (1 - tp).toFixed(3);
+    if (t >= r3(E + 0.88)) $("#ctaw .cta").style.transform = `scale(${(t >= r3(E + 1.3) && t < r3(E + 1.5) ? 0.94 : 1 + (t > r3(E + 1.5) ? 0.025 * Math.sin((t - r3(E + 1.5)) * 6) : 0)).toFixed(4)})`;
+    // arrow wiggles to point at the button
+    if (t >= r3(E + 0.58)) $("#arrow").style.transform = `rotate(${(6 * Math.sin((t - r3(E + 0.3)) * 7)).toFixed(2)}deg)`;
+    await Promise.all(jobs);
+  };
+  window.COVER_T = 1.8;
+</script>
+</body></html>

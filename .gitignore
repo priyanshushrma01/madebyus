@@ -17,3 +17,6 @@ next-env.d.ts
 # Local tool settings
 .claude/settings.local.json
 .vercel
+
+# Ad engine: frame sequences are regenerated from _footage/flow clips
+creative/ads/_footage/frames/
