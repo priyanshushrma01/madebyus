@@ -114,9 +114,10 @@ export const site = {
 
   /**
    * "banner": Pixel and click events only after the visitor accepts.
-   * "notice": tracking runs by default with a dismissible notice. Choose after legal advice.
+   * "notice": tracking runs by default with a dismissible notice ("No thanks" opts out).
+   * Switched to "notice" on 14 Dec 2026 (founder): banner mode sent Meta nothing from ad traffic.
    */
-  consentMode: "banner" as "banner" | "notice",
+  consentMode: "notice" as "banner" | "notice",
 };
 
 /** Legacy budget values from earlier form versions, for display in the admin only. */
